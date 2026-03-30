@@ -96,6 +96,7 @@ export default function App() {
 
   const selectedCostura = costuras.find((item) => item.id === selectedId) || null;
   const selectedSpool = spools.find((item) => item.id === selectedSpoolId) || null;
+  const hasSupabaseConfig = Boolean(supabase);
 
   const filteredCosturas = useMemo(() => {
     const text = filterText.trim().toLowerCase();
@@ -128,8 +129,12 @@ export default function App() {
   }, [costuras, filterEstado, filterText, soldaduraWindow, spools]);
 
   async function handleLogin(email, password) {
-    const { error } = await signIn(email, password);
-    if (error) showToast(error.message, "error");
+    try {
+      const { error } = await signIn(email, password);
+      if (error) showToast(error.message, "error");
+    } catch (error) {
+      showToast(toErrorMessage(error), "error");
+    }
   }
 
   async function handleLogout() {
@@ -361,7 +366,7 @@ export default function App() {
     return (
       <>
         <Toast toast={toast} />
-        <LoginScreen onLogin={handleLogin} />
+        <LoginScreen onLogin={handleLogin} hasSupabaseConfig={hasSupabaseConfig} />
       </>
     );
   }
@@ -509,7 +514,7 @@ export default function App() {
   );
 }
 
-function LoginScreen({ onLogin }) {
+function LoginScreen({ onLogin, hasSupabaseConfig }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -517,8 +522,11 @@ function LoginScreen({ onLogin }) {
   async function handleSubmit() {
     if (!email || !password) return;
     setSubmitting(true);
-    await onLogin(email, password);
-    setSubmitting(false);
+    try {
+      await onLogin(email, password);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -531,6 +539,12 @@ function LoginScreen({ onLogin }) {
         </div>
       </div>
       <div className="login-panel">
+        {!hasSupabaseConfig && (
+          <div className="warning" style={{ marginBottom: 16 }}>
+            Esta publicacion no tiene configuradas las credenciales de Supabase. En GitHub Actions agrega
+            `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` como secrets y redeploya.
+          </div>
+        )}
         <TextField label="Email" type="email" value={email} onChange={setEmail} />
         <TextField label="Contrasena" type="password" value={password} onChange={setPassword} />
         <button className="primary-button" onClick={handleSubmit} disabled={submitting}>
@@ -538,7 +552,9 @@ function LoginScreen({ onLogin }) {
         </button>
       </div>
       <p className="muted tiny" style={{ marginTop: 18 }}>
-        Configura `.env` con tus credenciales de Supabase.
+        {hasSupabaseConfig
+          ? "Usa tus credenciales de Supabase Auth."
+          : "Faltan variables de entorno de Supabase en la publicacion."}
       </p>
     </div>
   );
