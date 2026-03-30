@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACHERO_V3 — Plan de Proyecto</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Georgia, serif; background: #f5f5f5; color: #1a1a1a; padding: 40px 20px; }
+    .container { max-width: 860px; margin: 0 auto; background: white; padding: 60px; border-radius: 4px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    h1 { font-size: 2rem; color: #1a3a5c; border-bottom: 3px solid #1a3a5c; padding-bottom: 12px; margin-bottom: 6px; }
+    .subtitle { color: #555; font-size: 1rem; margin-bottom: 40px; font-style: italic; }
+    h2 { font-size: 1.2rem; color: #1a3a5c; margin: 36px 0 12px 0; padding-left: 10px; border-left: 4px solid #2e86de; }
+    h3 { font-size: 1rem; color: #333; margin: 20px 0 8px 0; font-weight: bold; }
+    p { line-height: 1.7; margin-bottom: 10px; color: #333; }
+    ul { padding-left: 20px; margin-bottom: 12px; }
+    li { line-height: 1.8; color: #333; }
+    .note { background: #fff8e1; border-left: 4px solid #f9a825; padding: 12px 16px; border-radius: 0 4px 4px 0; margin: 16px 0; font-size: 0.92rem; color: #555; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 24px 0; font-size: 0.93rem; }
+    th { background: #1a3a5c; color: white; padding: 10px 14px; text-align: left; }
+    td { padding: 9px 14px; border-bottom: 1px solid #e0e0e0; }
+    tr:nth-child(even) td { background: #f9f9f9; }
+    code { background: #eef2f7; padding: 2px 6px; border-radius: 3px; font-family: monospace; font-size: 0.9rem; }
+    .formula { background: #eef2f7; padding: 14px 18px; border-radius: 4px; font-family: monospace; font-size: 1rem; margin: 12px 0; }
+    .tag { display: inline-block; background: #e3f0ff; color: #1a3a5c; border-radius: 12px; padding: 2px 10px; font-size: 0.82rem; margin: 2px; }
+    .roadmap-table th { background: #2e86de; }
+    hr { border: none; border-top: 1px solid #e0e0e0; margin: 30px 0; }
+    footer { text-align: center; color: #aaa; font-size: 0.82rem; margin-top: 40px; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>ACHERO_V3</h1>
+  <p class="subtitle">Plan de Proyecto FINAL &mdash; App web de seguimiento de soldadura de piping</p>
+
+  <h2>1. Vision general</h2>
+  <p><strong>ACHERO_V3</strong> transforma el proceso manual (PDF &rarr; Excel &rarr; papel &rarr; corte quincenal) en una app web 100% <strong>mobile-first</strong>, con trazabilidad completa por QR, calculo automatico de pulgadas y exportacion lista para certificacion y facturacion.</p>
+  <p>El seguimiento es <strong>por costura</strong> (cada soldadura individual), no por spool completo.</p>
+
+  <h2>2. Flujo completo del proceso</h2>
+
+  <h3>Paso 1 &mdash; Carga del isometrico</h3>
+  <ul>
+    <li>Se sube el PDF del isometrico como <strong>referencia visual adjunta</strong> (no se parsea automaticamente).</li>
+    <li>El operador crea el <strong>Spool</strong> manualmente e ingresa sus costuras una por una mediante un formulario.</li>
+    <li>Campos por costura: area, linea, spool, N&deg; costura, diametro, cuadernillo, revision, hoja, piping class, SCH, tipo, clase, factor.</li>
+    <li>La app calcula las pulgadas automaticamente en tiempo real al completar los campos.</li>
+  </ul>
+  <div class="note">
+    <strong>Nota de diseno:</strong> el parseo automatico de PDFs de isometricos tecnicos no tiene un estandar universal y genera errores. La carga manual controlada garantiza datos confiables para certificacion.
+  </div>
+
+  <h3>Paso 2 &mdash; Fabricacion (canista)</h3>
+  <ul>
+    <li>El canista escanea el QR de la costura o la busca por linea/spool.</li>
+    <li>Registra: fecha de armado, canista responsable, coladas (Material 1 + Colada 1 / Material 2 + Colada 2), notas opcionales.</li>
+    <li>La app marca la costura como <strong>"Armada"</strong>.</li>
+  </ul>
+
+  <h3>Paso 3 &mdash; Soldadura</h3>
+  <ul>
+    <li>El soldador escanea el QR de la costura.</li>
+    <li>Las coladas se muestran en <strong>solo lectura</strong> (no se pueden modificar).</li>
+    <li>Registra: fecha de soldadura, 1 o 2 soldadores.</li>
+    <li>1 soldador &rarr; recibe <strong>100%</strong> de las pulgadas.</li>
+    <li>2 soldadores &rarr; cada uno recibe exactamente <strong>50%</strong> (calculado y mostrado en pantalla).</li>
+    <li>La app marca la costura como <strong>"Soldada"</strong> y guarda el reparto.</li>
+  </ul>
+
+  <h3>Paso 4 &mdash; Corte quincenal</h3>
+  <ul>
+    <li>Se toca <strong>"Generar Corte Quincenal"</strong> y se elige el periodo (fecha desde / fecha hasta).</li>
+    <li>La app filtra solo costuras con estado <strong>Armada + Soldada</strong> en ese periodo.</li>
+    <li>Calcula: total pulgadas a certificar (100%), pulgadas por canista, pulgadas por cada soldador (con 50% aplicado cuando corresponda).</li>
+    <li>Exporta en <strong>Excel y PDF</strong> listos para facturacion y liquidacion.</li>
+  </ul>
+
+  <h2>3. Formula de calculo de pulgadas</h2>
+  <div class="formula">pulgadas = diametro &times; factor &times; multiplicador</div>
+  <table>
+    <tr><th>Tipo de costura</th><th>Multiplicador</th></tr>
+    <tr><td>LET</td><td>&times; 2</td></tr>
+    <tr><td>BP</td><td>&times; 2</td></tr>
+    <tr><td>SW</td><td>&times; 1</td></tr>
+    <tr><td>BW</td><td>&times; 1</td></tr>
+    <tr><td>Cualquier otro</td><td>&times; 1</td></tr>
+  </table>
+
+  <h2>4. Estados de una costura</h2>
+  <p>El campo <code>estado</code> es un enum extensible, disenado para crecer sin migrar la base de datos:</p>
+  <table>
+    <tr><th>Estado</th><th>Descripcion</th></tr>
+    <tr><td><span class="tag">PENDIENTE</span></td><td>Creada, sin fabricar</td></tr>
+    <tr><td><span class="tag">ARMADA</span></td><td>Fabricada por canista, con coladas registradas</td></tr>
+    <tr><td><span class="tag">SOLDADA</span></td><td>Soldada, con soldador(es) y reparto registrado</td></tr>
+    <tr><td><span class="tag">EN_INSPECCION</span></td><td>Enviada a inspeccion (uso futuro)</td></tr>
+    <tr><td><span class="tag">RECHAZADA</span></td><td>Rechazada en inspeccion (uso futuro)</td></tr>
+    <tr><td><span class="tag">REPARADA</span></td><td>Reparada y lista para re-inspeccion (uso futuro)</td></tr>
+  </table>
+
+  <h2>5. Modelo de datos (Supabase &mdash; PostgreSQL)</h2>
+
+  <h3>Tabla: factors</h3>
+  <table>
+    <tr><th>Campo</th><th>Tipo</th></tr>
+    <tr><td>id</td><td>uuid PK</td></tr>
+    <tr><td>diametro</td><td>numeric</td></tr>
+    <tr><td>sch</td><td>text</td></tr>
+    <tr><td>factor</td><td>numeric</td></tr>
+  </table>
+
+  <h3>Tabla: isometrics</h3>
+  <table>
+    <tr><th>Campo</th><th>Tipo</th></tr>
+    <tr><td>id</td><td>uuid PK</td></tr>
+    <tr><td>archivo_url</td><td>text (URL del PDF en Supabase Storage)</td></tr>
+    <tr><td>created_at</td><td>timestamp</td></tr>
+  </table>
+
+  <h3>Tabla: spools</h3>
+  <table>
+    <tr><th>Campo</th><th>Tipo</th></tr>
+    <tr><td>id</td><td>uuid PK</td></tr>
+    <tr><td>isometric_id</td><td>uuid FK</td></tr>
+    <tr><td>area</td><td>text</td></tr>
+    <tr><td>linea</td><td>text</td></tr>
+    <tr><td>spool</td><td>text</td></tr>
+    <tr><td>cuadernillo</td><td>text</td></tr>
+    <tr><td>revision</td><td>text</td></tr>
+    <tr><td>hoja</td><td>text</td></tr>
+    <tr><td>piping_class</td><td>text</td></tr>
+    <tr><td>qr_code</td><td>text</td></tr>
+    <tr><td>created_at</td><td>timestamp</td></tr>
+  </table>
+
+  <h3>Tabla: costuras (tabla principal)</h3>
+  <table>
+    <tr><th>Campo</th><th>Tipo</th></tr>
+    <tr><td>id</td><td>uuid PK</td></tr>
+    <tr><td>spool_id</td><td>uuid FK</td></tr>
+    <tr><td>numero_costura</td><td>text</td></tr>
+    <tr><td>diametro</td><td>numeric</td></tr>
+    <tr><td>sch</td><td>text</td></tr>
+    <tr><td>tipo</td><td>text (LET / BP / SW / BW / otro)</td></tr>
+    <tr><td>clase</td><td>text</td></tr>
+    <tr><td>factor</td><td>numeric</td></tr>
+    <tr><td>pulgadas</td><td>numeric (calculado automaticamente)</td></tr>
+    <tr><td>estado</td><td>enum</td></tr>
+    <tr><td>qr_code</td><td>text</td></tr>
+    <tr><td>fecha_armado</td><td>date</td></tr>
+    <tr><td>canista</td><td>text</td></tr>
+    <tr><td>material_1 / colada_1</td><td>text</td></tr>
+    <tr><td>material_2 / colada_2</td><td>text</td></tr>
+    <tr><td>notas_armado</td><td>text</td></tr>
+    <tr><td>fecha_soldadura</td><td>date</td></tr>
+    <tr><td>soldador_1</td><td>text</td></tr>
+    <tr><td>soldador_2</td><td>text (nullable)</td></tr>
+    <tr><td>pulgadas_soldador_1</td><td>numeric</td></tr>
+    <tr><td>pulgadas_soldador_2</td><td>numeric (nullable)</td></tr>
+    <tr><td>created_at</td><td>timestamp</td></tr>
+  </table>
+
+  <h3>Tabla: audit_log (historial de cambios)</h3>
+  <table>
+    <tr><th>Campo</th><th>Tipo</th></tr>
+    <tr><td>id</td><td>uuid PK</td></tr>
+    <tr><td>tabla</td><td>text</td></tr>
+    <tr><td>registro_id</td><td>uuid</td></tr>
+    <tr><td>campo_modificado</td><td>text</td></tr>
+    <tr><td>valor_anterior</td><td>text</td></tr>
+    <tr><td>valor_nuevo</td><td>text</td></tr>
+    <tr><td>accion</td><td>text (INSERT / UPDATE / DELETE)</td></tr>
+    <tr><td>created_at</td><td>timestamp</td></tr>
+  </table>
+  <p>Cada modificacion a una costura genera un registro en <code>audit_log</code> con el valor anterior y el nuevo. Garantiza trazabilidad completa para certificacion.</p>
+
+  <h2>6. Autenticacion</h2>
+  <ul>
+    <li><strong>Tipo:</strong> login minimo con email y contrasena via Supabase Auth.</li>
+    <li><strong>Usuarios:</strong> uso personal, sin sistema de roles.</li>
+    <li><strong>Proteccion:</strong> todas las rutas requieren sesion activa. Sin login, solo se ve la pantalla de acceso.</li>
+    <li><strong>Row Level Security (RLS):</strong> activado en Supabase para que la API key publica no exponga datos sin sesion.</li>
+  </ul>
+
+  <h2>7. Diseno y experiencia de usuario</h2>
+  <ul>
+    <li>100% mobile-first, disenado para usar con celular en campo.</li>
+    <li>Colores: azul degradee + blanco + fondo gris claro + tarjetas gris oscuro con bordes redondeados.</li>
+    <li>Bottom navigation fija: MENU | FILTRAR | ESTADISTICAS | IMPRIMIR | QR</li>
+    <li>Pantallas: Login, Principal, Filtro avanzado, Detalle de costura, Registrar armado, Registrar soldadura, Corte quincenal, Estadisticas.</li>
+  </ul>
+
+  <h2>8. Tecnologias y deploy</h2>
+  <table>
+    <tr><th>Componente</th><th>Tecnologia</th></tr>
+    <tr><td>Frontend</td><td>React + Vite + Tailwind + shadcn/ui</td></tr>
+    <tr><td>Base de datos</td><td>Supabase (PostgreSQL)</td></tr>
+    <tr><td>Autenticacion</td><td>Supabase Auth</td></tr>
+    <tr><td>Almacenamiento PDF</td><td>Supabase Storage</td></tr>
+    <tr><td>Deploy frontend</td><td>GitHub Pages (gratuito)</td></tr>
+    <tr><td>QR generacion</td><td>qrcode.react</td></tr>
+    <tr><td>QR escaneo</td><td>html5-qrcode (camara del celular)</td></tr>
+    <tr><td>Exportacion Excel</td><td>SheetJS (xlsx)</td></tr>
+    <tr><td>Exportacion PDF</td><td>jsPDF</td></tr>
+  </table>
+
+  <h2>9. Estrategia de backup</h2>
+  <ul>
+    <li>Exportacion manual de CSV completo disponible desde la pantalla de Corte Quincenal en cualquier momento.</li>
+    <li>Se recomienda exportar CSV completo una vez por semana.</li>
+    <li>Escalado futuro: plan Pro de Supabase activa backups diarios automaticos con retencion de 7 dias.</li>
+  </ul>
+
+  <h2>10. Comportamiento sin conexion</h2>
+  <ul>
+    <li>Si el celular pierde senal, la app muestra un <strong>aviso claro</strong> antes de intentar guardar.</li>
+    <li>Fase 4 evalua implementar un service worker basico para cachear la interfaz (modo lectura sin conexion).</li>
+    <li>El guardado siempre requiere conexion. El formulario se conserva para reintentar.</li>
+  </ul>
+
+  <h2>11. Roadmap</h2>
+  <table class="roadmap-table">
+    <tr><th>Fase</th><th>Contenido</th><th>Tiempo estimado</th></tr>
+    <tr><td>Fase 0 &#10003;</td><td>Requisitos + tabla factors + disenos de pantallas</td><td>Completada</td></tr>
+    <tr><td>Fase 1</td><td>Setup Supabase + Auth + repo GitHub + pantalla principal + filtro + CRUD spools y costuras</td><td>4&ndash;6 dias</td></tr>
+    <tr><td>Fase 2</td><td>Registro armado (coladas) + registro soldadura (1 o 2 soldadores + reparto 50/50)</td><td>5&ndash;7 dias</td></tr>
+    <tr><td>Fase 3</td><td>Calculo automatico de pulgadas + audit_log + corte quincenal + exportacion Excel/PDF</td><td>4&ndash;6 dias</td></tr>
+    <tr><td>Fase 4</td><td>QR (generacion + escaneo) + soporte offline basico + pulido final + deploy GitHub Pages</td><td>3&ndash;4 dias</td></tr>
+    <tr><td><strong>Total</strong></td><td></td><td><strong>16&ndash;23 dias calendario</strong></td></tr>
+  </table>
+
+  <h2>12. Consideraciones futuras (no bloquean el MVP)</h2>
+  <ul>
+    <li>Dominio propio (ej. <code>achero.app</code>) configurable en GitHub Pages sin costo adicional.</li>
+    <li>Roles de usuario (supervisor, canista, soldador) si el equipo crece.</li>
+    <li>Parseo semi-automatico de isometricos como modulo futuro.</li>
+    <li>Inspeccion y ensayos no destructivos (END) como modulo adicional.</li>
+  </ul>
+
+  <hr>
+  <footer>Documento vivo &mdash; Version 1.0 &mdash; ACHERO_V3</footer>
+
+</div>
+</body>
+</html>

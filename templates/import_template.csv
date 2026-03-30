@@ -1,0 +1,4 @@
+area,linea,spool,cuadernillo,revision,hoja,piping_class,numero_costura,diametro,sch,tipo,clase,factor,qr_spool,qr_costura
+A1,P-101,SP-01,C01,R0,H1,150#,CS-001,4,STD,BW,A,,,
+A1,P-101,SP-01,C01,R0,H1,150#,CS-002,2,XH,SW,B,,,
+A1,P-102,SP-02,C01,R0,H2,300#,CS-003,6,STD,LET,A,,,
